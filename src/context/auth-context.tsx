@@ -1,0 +1,123 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { tokenStorage } from '../utils/auth';
+import { refreshToken as refreshTokenApi } from '@/api/services/auth';
+
+interface User {
+  id: string;
+  email: string;
+  name: string;
+  phone: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface AuthContextType {
+  user: User | null;
+  isAuthenticated: boolean;
+  login: (userData: User, accessToken: string, refreshToken: string) => void;
+  logout: () => void;
+  loading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    // Check if user is authenticated on app load
+    const checkAuth = () => {
+      try {
+        const userData = tokenStorage.getUserData();
+        const accessToken = tokenStorage.getAccessToken();
+        
+        if (userData && accessToken) {
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error('Error checking authentication:', error);
+        tokenStorage.clearAuth();
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  const safeRefresh = async () => {
+    if (refreshing) return;
+    const currentRefreshToken = tokenStorage.getRefreshToken();
+    if (!currentRefreshToken) return;
+    try {
+      setRefreshing(true);
+      const tokens = await refreshTokenApi(currentRefreshToken);
+      tokenStorage.setTokens(tokens.access_token, tokens.refresh_token);
+    } catch (err) {
+      // If refresh fails, logout user
+      tokenStorage.clearAuth();
+      setUser(null);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    // Set up auto refresh when authenticated
+    if (!user) return;
+    const FOURTEEN_MINUTES = 14 * 60 * 1000; // refresh slightly before 15m
+
+    const intervalId = window.setInterval(() => {
+      void safeRefresh();
+    }, FOURTEEN_MINUTES);
+
+    // Refresh on window focus (user returns to tab)
+    const onFocus = () => { void safeRefresh(); };
+    window.addEventListener('focus', onFocus);
+
+    // Refresh when network reconnects
+    const onOnline = () => { void safeRefresh(); };
+    window.addEventListener('online', onOnline);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [user]);
+
+  const login = (userData: User, accessToken: string, refreshToken: string) => {
+    tokenStorage.setTokens(accessToken, refreshToken);
+    tokenStorage.setUserData(userData);
+    setUser(userData);
+  };
+
+  const logout = () => {
+    tokenStorage.clearAuth();
+    setUser(null);
+  };
+
+  const value: AuthContextType = {
+    user,
+    isAuthenticated: !!user,
+    login,
+    logout,
+    loading,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
+}; 
