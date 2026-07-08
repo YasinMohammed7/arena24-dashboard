@@ -1,7 +1,7 @@
 // Token management utilities
-const ACCESS_TOKEN_KEY = 'access_token';
-const REFRESH_TOKEN_KEY = 'refresh_token';
-const USER_DATA_KEY = 'user_data';
+const ACCESS_TOKEN_KEY = "access_token";
+const REFRESH_TOKEN_KEY = "refresh_token";
+const USER_DATA_KEY = "user_data";
 
 export const tokenStorage = {
   // Store tokens
@@ -41,5 +41,5 @@ export const tokenStorage = {
   // Check if user is authenticated
   isAuthenticated: (): boolean => {
     return !!localStorage.getItem(ACCESS_TOKEN_KEY);
-  }
-}; 
+  },
+};

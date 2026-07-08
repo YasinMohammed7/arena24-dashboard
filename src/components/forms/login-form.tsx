@@ -7,7 +7,7 @@ import { loginSchema, type TLogin } from "@/schemas/auth";
 import AuthInput from "../shared/auth-input";
 import { useLoginUser } from "@/api/queries/auth";
 import { CustomApiError } from "@/types/auth";
-import { useAuth } from "@/context/auth-context";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -30,7 +30,7 @@ export default function LoginForm() {
     setError(null);
     try {
       const response = await loginUser(values);
-      
+
       // Use auth context to store tokens and user data
       if (response.access_token && response.refresh_token && response.data) {
         authLogin(response.data, response.access_token, response.refresh_token);
@@ -38,12 +38,14 @@ export default function LoginForm() {
 
       form.reset();
       form.clearErrors();
-      navigate('/home');
+      navigate("/home");
     } catch (error) {
       if (error instanceof CustomApiError) {
         setError(error.message);
       } else {
-        setError("A apărut o eroare neașteptată. Vă rugăm să încercați din nou.");
+        setError(
+          "A apărut o eroare neașteptată. Vă rugăm să încercați din nou."
+        );
       }
     }
   }
@@ -90,14 +92,14 @@ export default function LoginForm() {
       </div>
 
       <button
-        type='submit'
+        type="submit"
         disabled={isPending}
-        className='w-full py-3 px-4 flex justify-center bg-white hover:bg-gray-200 text-black font-medium rounded-lg transition duration-200'
+        className="w-full py-3 px-4 flex justify-center bg-white hover:bg-gray-200 text-black font-medium rounded-lg transition duration-200"
       >
         {isPending ? (
-          <Loader2 className='mr-2 h-5 w-5 animate-spin' />
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
         ) : (
-          'Log In'
+          "Log In"
         )}
       </button>
     </form>

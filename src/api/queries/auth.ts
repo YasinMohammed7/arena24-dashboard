@@ -1,16 +1,28 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { queryClient } from '../../lib/query-client';
-import { register, login, logout, getMe, resetPassword } from '../services/auth';
-import type { TRegisterRequest, TResetPasswordRequest } from '@/schemas/auth';
-import type { TLogin } from '@/schemas/auth';
-import { tokenStorage } from '@/utils/auth';
-import type { TUser } from '@/schemas/user';
+import { useMutation } from "@tanstack/react-query";
+import { queryClient } from "../../lib/query-client";
+import {
+  register,
+  login,
+  logout,
+  resetPassword,
+  forgotPassword,
+  sendVerificationEmail,
+  verifyCode,
+  refreshToken,
+} from "../services/auth";
+import type { TRegisterRequest, TResetPasswordRequest } from "@/schemas/auth";
+import type { TLogin } from "@/schemas/auth";
+import { tokenStorage } from "@/utils/auth";
+import { showErrorToast } from "@/lib/toast-utils";
 
 export function useRegisterUser() {
   return useMutation({
     mutationFn: async (credentials: TRegisterRequest) => register(credentials),
     onSuccess: () => {
       queryClient.invalidateQueries();
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut crea contul.");
     },
   });
 }
@@ -20,6 +32,9 @@ export function useLoginUser() {
     mutationFn: async (credentials: TLogin) => login(credentials),
     onSuccess: () => {
       queryClient.invalidateQueries();
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut efectua autentificarea.");
     },
   });
 }
@@ -31,8 +46,8 @@ export function useLogoutUser() {
       if (rt) {
         try {
           await logout(rt);
-        } catch (_) {
-          // ignore errors on logout
+        } catch (error) {
+          console.error("Logout failed:", error);
         }
       }
       tokenStorage.clearAuth();
@@ -43,26 +58,59 @@ export function useLogoutUser() {
   });
 }
 
-export function useGetMe() {
-  return useQuery<TUser | null>({
-    queryKey: ['me'],
-    queryFn: async () => {
-      try {
-        return await getMe();
-      } catch (e) {
-        // bubble up to show login
-        throw e;
-      }
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
 export function useResetPassword() {
   return useMutation({
-    mutationFn: async (credentials: TResetPasswordRequest) => resetPassword(credentials),
+    mutationFn: async (credentials: TResetPasswordRequest) =>
+      resetPassword(credentials),
     onSuccess: () => {
       queryClient.invalidateQueries();
     },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut reseta parola.");
+    },
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: async (email: string) => forgotPassword(email),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut trimite email-ul de resetare.");
+    },
+  });
+}
+
+export function useSendVerificationEmail() {
+  return useMutation({
+    mutationFn: async (contact: string) => sendVerificationEmail(contact),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut trimite codul de verificare.");
+    },
+  });
+}
+
+export function useVerifyCode() {
+  return useMutation({
+    mutationFn: async ({ contact, code }: { contact: string; code: string }) =>
+      verifyCode(contact, code),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut verifica codul.");
+    },
+  });
+}
+
+export function useRefreshToken() {
+  return useMutation({
+    mutationFn: async (refreshTokenValue: string) =>
+      refreshToken(refreshTokenValue),
   });
 }

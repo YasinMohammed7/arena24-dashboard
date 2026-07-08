@@ -1,22 +1,22 @@
 import { useState } from "react";
-import AuthIlustration from "../../../components/shared/auth-ilustration";
-import CodeVerificationForm from "../../../components/forms/code-verification-form";
-import { sendVerificationSMS } from "../../../api/services/auth";
-import { CustomApiError } from "../../../types/auth";
+import AuthIlustration from "@/components/shared/auth-ilustration";
+import CodeVerificationForm from "@/components/forms/code-verification-form";
+import { sendVerificationEmail } from "@/api/services/auth";
+import { CustomApiError } from "@/types/auth";
 
-export default function CodeVerification() {
+export default function CodeVerificationPage() {
   const [isResending, setIsResending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [resendError, setResendError] = useState<string | null>(null);
 
   const handleResendCode = async () => {
-    // Get phone from URL params
+    // Get email from URL params
     const urlParams = new URLSearchParams(window.location.search);
-    const phone = urlParams.get("phone");
+    const email = urlParams.get("email");
 
-    if (!phone) {
+    if (!email) {
       setResendError(
-        "Numărul de telefon nu a fost găsit. Vă rugăm să încercați din nou."
+        "Adresa de email nu a fost găsită. Vă rugăm să încercați din nou."
       );
       return;
     }
@@ -26,8 +26,8 @@ export default function CodeVerification() {
     setResendMessage(null);
 
     try {
-      await sendVerificationSMS(phone);
-      setResendMessage("Un nou cod de verificare a fost trimis prin SMS!");
+      await sendVerificationEmail(email);
+      setResendMessage("Un nou cod de verificare a fost trimis prin email!");
     } catch (error) {
       if (error instanceof CustomApiError) {
         setResendError(error.message);

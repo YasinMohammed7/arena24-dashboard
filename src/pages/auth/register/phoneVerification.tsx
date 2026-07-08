@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 // import AuthDivider from '../../../components/shared/auth-divider';
-import AuthIlustration from "../../../components/shared/auth-ilustration";
-import PhoneVerificationForm from "@/components/forms/phone-verification-form";
+import AuthIlustration from "@/components/shared/auth-ilustration";
+import EmailVerificationForm from "@/components/forms/email-verification-form";
 // import OauthButtons from '../../../components/shared/oauth-buttons';
 
-export default function PhoneVerification() {
+export default function PhoneVerificationPage() {
   return (
     <div className="min-h-screen bg-zinc-800 flex items-center justify-center p-4">
       <div className="bg-zinc-900 rounded-3xl shadow-lg w-full max-w-5xl overflow-hidden flex flex-col md:flex-row">
@@ -12,7 +12,7 @@ export default function PhoneVerification() {
 
         <div className="p-8 md:p-12 flex-1 bg-zinc-900">
           <div className="mt-4 max-w-md mx-auto">
-            <PhoneVerificationForm />
+            <EmailVerificationForm />
             <div className="mt-8 text-center">
               <p className="text-gray-400">
                 Ai deja un cont?

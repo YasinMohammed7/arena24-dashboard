@@ -1,25 +1,29 @@
 import AppLayout from "@/components/layout/app-layout";
-import Login from "@/pages/auth/login/login";
-import Register from "@/pages/auth/register/register";
-import NotFound from "@/pages/error/not-found";
+import LoginPage from "@/pages/auth/login/login";
+import RegisterPage from "@/pages/auth/register/register";
+import NotFoundPage from "@/pages/error/not-found";
 import HomePage from "@/pages/homepage/homepage";
-import Events from "@/pages/events/events";
-import Locations from "@/pages/locations/locations";
-import Reservations from "@/pages/events/reservations";
-import Offers from "@/pages/offers/offers";
+import EventsPage from "@/pages/events/events";
+import LocationsPage from "@/pages/locations/locations";
+import ReservationsPage from "@/pages/events/reservations";
+import LocationReservationsPage from "@/pages/locations/location-reservations";
+import OffersPage from "@/pages/offers/offers";
 import UsersPage from "@/pages/users/users";
-import NoAccess from "@/pages/error/no-access";
+import RolesPage from "@/pages/roles/roles";
+import PermissionsPage from "@/pages/permissions/permissions";
+import BusinessPage from "@/pages/business/business";
+import NoAccessPage from "@/pages/error/no-access";
 import {
   createBrowserRouter,
   Navigate,
   RouterProvider,
 } from "react-router-dom";
-import PhoneVerification from "@/pages/auth/register/phoneVerification";
-import CodeVerification from "@/pages/auth/register/codeVerification";
+import PhoneVerificationPage from "@/pages/auth/register/phoneVerification";
+import CodeVerificationPage from "@/pages/auth/register/codeVerification";
 import { AuthProvider } from "@/context/auth-context";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import BusinessProvider from "@/context/business-context";
-import ResetPassword from "@/pages/auth/resetPassword/resetPassword";
+import ResetPasswordPage from "@/pages/auth/resetPassword/resetPassword";
 
 const router = createBrowserRouter([
   {
@@ -39,62 +43,78 @@ const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
+        path: "business",
+        element: <BusinessPage />,
+      },
+      {
         path: "users",
         element: <UsersPage />,
       },
       {
+        path: "roles",
+        element: <RolesPage />,
+      },
+      {
+        path: "permissions",
+        element: <PermissionsPage />,
+      },
+      {
         path: "events",
-        element: <Events />,
+        element: <EventsPage />,
       },
       {
         path: "events/:eventId/reservations",
-        element: <Reservations />,
+        element: <ReservationsPage />,
       },
       {
         path: "locations",
-        element: <Locations />,
+        element: <LocationsPage />,
+      },
+      {
+        path: "locations/:locationId/reservations",
+        element: <LocationReservationsPage />,
       },
       {
         path: "offers",
-        element: <Offers />,
+        element: <OffersPage />,
       },
       {
         path: "offers/:locationId",
-        element: <Offers />,
+        element: <OffersPage />,
       },
       {
         path: "offers/:locationId/category/:categoryId",
-        element: <Offers />,
+        element: <OffersPage />,
       },
     ],
   },
   {
     path: "/login",
-    element: <Login />,
+    element: <LoginPage />,
   },
   {
     path: "/no-access",
-    element: <NoAccess />,
+    element: <NoAccessPage />,
   },
   {
     path: "/register",
-    element: <Register />,
+    element: <RegisterPage />,
   },
   {
     path: "/phone-verification",
-    element: <PhoneVerification />,
+    element: <PhoneVerificationPage />,
   },
   {
     path: "/code-verification",
-    element: <CodeVerification />,
+    element: <CodeVerificationPage />,
   },
   {
     path: "/reset-password",
-    element: <ResetPassword />,
+    element: <ResetPasswordPage />,
   },
   {
     path: "*",
-    element: <NotFound />,
+    element: <NotFoundPage />,
   },
 ]);
 

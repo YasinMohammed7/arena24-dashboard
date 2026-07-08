@@ -1,38 +1,28 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { useBusinesses } from '@/api/queries/locations';
-import { useAuth } from './auth-context';
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  BusinessContext,
+  type BusinessSummary,
+  type BusinessContextType,
+} from "@/hooks/use-business";
+import { useMyBusinesses } from "@/api/queries/business";
 
-export type BusinessSummary = { id: number; name: string };
+const STORAGE_KEY = "selected_business_id";
 
-type BusinessContextType = {
-  businesses: BusinessSummary[];
-  selectedBusinessId: number | null;
-  setSelectedBusinessId: (id: number | null) => void;
-  loading: boolean;
-};
+export default function BusinessProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { data, isLoading } = useMyBusinesses();
 
-const BusinessContext = createContext<BusinessContextType | undefined>(undefined);
-
-export function useBusiness() {
-  const ctx = useContext(BusinessContext);
-  if (!ctx) throw new Error('useBusiness must be used within BusinessProvider');
-  return ctx;
-}
-
-const STORAGE_KEY = 'selected_business_id';
-
-export default function BusinessProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  const { data, isLoading } = useBusinesses({
-    enabled: isAuthenticated, // Only run query when authenticated
-  });
-  
   const businesses: BusinessSummary[] = useMemo(
-    () => (Array.isArray(data) ? data.map(b => ({ id: b.id, name: b.name })) : []),
+    () => (data ?? []).map((b) => ({ id: b.id, name: b.name })),
     [data]
   );
 
-  const [selectedBusinessId, setSelectedBusinessIdState] = useState<number | null>(null);
+  const [selectedBusinessId, setSelectedBusinessIdState] = useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -61,5 +51,9 @@ export default function BusinessProvider({ children }: { children: React.ReactNo
     loading: isLoading,
   };
 
-  return <BusinessContext.Provider value={value}>{children}</BusinessContext.Provider>;
-} 
+  return (
+    <BusinessContext.Provider value={value}>
+      {children}
+    </BusinessContext.Provider>
+  );
+}

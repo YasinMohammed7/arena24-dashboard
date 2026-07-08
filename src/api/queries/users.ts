@@ -1,47 +1,131 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/api/query-keys";
-import { assignRole, getAllRoles, getUsers, getUserRoles, unassignRole } from "@/api/services/users";
-import type { RoleSummary, UserSummary } from "@/api/services/users";
+import {
+  getUsers,
+  getUserById,
+  updateMe,
+  deleteMe,
+  updateUser,
+  deleteUser,
+  activateUser,
+  deactivateUser,
+  softDeleteUser,
+  restoreUser,
+} from "@/api/services/users";
+import type { UpdateUserData } from "@/api/services/users";
+import type { TUser } from "@/schemas/user";
 import { queryClient } from "@/lib/query-client";
+import { showErrorToast } from "@/lib/toast-utils";
 
 export function useUsers() {
-  return useQuery<UserSummary[]>({
+  return useQuery<TUser[]>({
     queryKey: [QUERY_KEYS.GET_USERS],
     queryFn: getUsers,
   });
 }
 
-export function useUserRoles(userId: number | string | null | undefined) {
-  return useQuery<RoleSummary[]>({
-    queryKey: [QUERY_KEYS.GET_USER_ROLES, userId],
-    queryFn: () => getUserRoles(userId as number | string),
-    enabled: !!userId,
+export function useUserById(id: string | undefined) {
+  return useQuery<TUser>({
+    queryKey: [QUERY_KEYS.GET_USER_BY_ID, id],
+    queryFn: () => getUserById(id!),
+    enabled: !!id,
   });
 }
 
-export function useAllRoles() {
-  return useQuery<RoleSummary[]>({
-    queryKey: [QUERY_KEYS.GET_ALL_ROLES],
-    queryFn: getAllRoles,
-  });
-}
-
-export function useAssignRole() {
+export function useUpdateMe() {
   return useMutation({
-    mutationFn: assignRole,
-    onSuccess: (_data, variables) => {
-      const { userId } = variables;
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USER_ROLES, userId] });
+    mutationFn: async (data: UpdateUserData) => updateMe(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut actualiza profilul.");
     },
   });
 }
 
-export function useUnassignRole() {
+export function useDeleteMe() {
   return useMutation({
-    mutationFn: unassignRole,
-    onSuccess: (_data, variables) => {
-      const { userId } = variables;
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USER_ROLES, userId] });
+    mutationFn: async () => deleteMe(),
+    onSuccess: () => {
+      queryClient.clear();
     },
   });
-} 
+}
+
+export function useUpdateUser() {
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: UpdateUserData }) =>
+      updateUser(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USER_BY_ID] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut actualiza utilizatorul.");
+    },
+  });
+}
+
+export function useDeleteUser() {
+  return useMutation({
+    mutationFn: async (id: string) => deleteUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut șterge utilizatorul.");
+    },
+  });
+}
+
+export function useActivateUser() {
+  return useMutation({
+    mutationFn: async (id: string) => activateUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USER_BY_ID] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut activa utilizatorul.");
+    },
+  });
+}
+
+export function useDeactivateUser() {
+  return useMutation({
+    mutationFn: async (id: string) => deactivateUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USER_BY_ID] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut dezactiva utilizatorul.");
+    },
+  });
+}
+
+export function useSoftDeleteUser() {
+  return useMutation({
+    mutationFn: async (id: string) => softDeleteUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut șterge utilizatorul.");
+    },
+  });
+}
+
+export function useRestoreUser() {
+  return useMutation({
+    mutationFn: async (id: string) => restoreUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USERS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_USER_BY_ID] });
+    },
+    onError: (error) => {
+      showErrorToast(error, "Nu s-a putut restaura utilizatorul.");
+    },
+  });
+}

@@ -1,5 +1,4 @@
-
-import { useAuth } from '@/context/auth-context';
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Header() {
   const { user } = useAuth();
@@ -13,7 +12,7 @@ export default function Header() {
           </p>
         </div>
         <div className="font-semibold text-foreground text-2xl">
-          {user?.name ? `Bună, ${user.name}` : 'Bună'}
+          {user?.name ? `Bună, ${user.name}` : "Bună"}
         </div>
       </div>
     </header>

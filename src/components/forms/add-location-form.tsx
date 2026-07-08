@@ -7,15 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  useCreateLocation,
-  useCreateFacility,
-  useCreateAmenity,
-  useFacilities,
-  useAmenities,
-  useBusinesses,
-} from "@/api/queries/locations";
-import { useAuth } from "@/context/auth-context";
+import { useCreateLocation } from "@/api/queries/locations";
+import { useCreateFacility, useFacilities } from "@/api/queries/facility";
+import { useCreateAmenity, useAmenities } from "@/api/queries/amenity";
+import { useMyBusinesses } from "@/api/queries/business";
+import { useAuth } from "@/hooks/use-auth";
 import { Loader2, Plus, X } from "lucide-react";
 
 const experienceOptions = [
@@ -89,7 +85,7 @@ export default function AddLocationForm({
     data: businesses = [],
     isLoading: businessesLoading,
     error: businessesError,
-  } = useBusinesses();
+  } = useMyBusinesses();
   const createLocationMutation = useCreateLocation();
   const createFacilityMutation = useCreateFacility();
   const createAmenityMutation = useCreateAmenity();
@@ -591,16 +587,6 @@ export default function AddLocationForm({
 
       {/* Submit Buttons */}
       <div className="flex gap-4 justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            console.log("Current form state:", form.getValues());
-            console.log("Form errors:", form.formState.errors);
-          }}
-        >
-          Debug Form
-        </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
           Anulează
         </Button>

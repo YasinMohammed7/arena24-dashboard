@@ -1,16 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { verifyCode } from "@/api/services/auth";
+import { useVerifyCode } from "@/api/queries/auth";
 import { CustomApiError } from "@/types/auth";
 
 export default function CodeVerificationForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const phone = searchParams.get("phone");
+  const email = searchParams.get("email");
 
   const [code, setCode] = useState(["", "", "", ""]);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { mutateAsync: verifyMutation, isPending } = useVerifyCode();
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -59,20 +59,19 @@ export default function CodeVerificationForm() {
   };
 
   const handleSubmit = async (codeString: string) => {
-    if (!phone) {
+    if (!email) {
       setError(
-        "Numărul de telefon nu a fost găsit. Vă rugăm să încercați din nou."
+        "Adresa de email nu a fost găsită. Vă rugăm să încercați din nou."
       );
       return;
     }
 
-    setIsLoading(true);
     setError(null);
 
     try {
-      await verifyCode(phone, codeString);
-      // Redirect to register page with phone parameter
-      navigate(`/register?phone=${phone}`);
+      await verifyMutation({ contact: email, code: codeString });
+      // Redirect to register page with email parameter
+      navigate(`/register?email=${encodeURIComponent(email)}`);
     } catch (error) {
       if (error instanceof CustomApiError) {
         setError(error.message);
@@ -84,8 +83,6 @@ export default function CodeVerificationForm() {
       // Clear the code on error
       setCode(["", "", "", ""]);
       inputRefs.current[0]?.focus();
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -101,7 +98,7 @@ export default function CodeVerificationForm() {
       <div className="text-center">
         <h2 className="text-2xl font-bold text-white mb-2">Verificare cod</h2>
         <p className="text-gray-400">
-          Introdu codul de 4 cifre trimis prin SMS la {phone}
+          Introdu codul de 4 cifre trimis prin email la {email}
         </p>
       </div>
 
@@ -121,7 +118,7 @@ export default function CodeVerificationForm() {
               onChange={(e) => handleCodeChange(index, e.target.value)}
               onKeyDown={(e) => handleKeyDown(index, e)}
               onPaste={handlePaste}
-              disabled={isLoading}
+              disabled={isPending}
               className="w-14 h-14 text-center text-xl font-bold bg-zinc-800 border-2 border-zinc-700 rounded-lg text-white focus:border-white focus:outline-none disabled:opacity-50"
             />
           ))}
@@ -135,10 +132,10 @@ export default function CodeVerificationForm() {
 
         <button
           onClick={handleManualSubmit}
-          disabled={isLoading || code.join("").length !== 4}
+          disabled={isPending || code.join("").length !== 4}
           className="w-full bg-white text-black py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isLoading ? "Se verifică..." : "Verifică codul"}
+          {isPending ? "Se verifică..." : "Verifică codul"}
         </button>
       </div>
     </div>

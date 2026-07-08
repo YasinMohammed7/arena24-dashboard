@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import LoginForm from "../../../components/forms/login-form";
+import LoginForm from "@/components/forms/login-form";
 import AuthDivider from "@/components/shared/auth-divider";
 import OauthButtons from "@/components/shared/oauth-buttons";
 import AuthIlustration from "@/components/shared/auth-ilustration";
@@ -26,7 +26,7 @@ export default function LoginPage() {
               <p className="text-gray-400">
                 Don't have an account?
                 <Link
-                  to="/phone-verification"
+                  to="/register"
                   className="text-white hover:text-gray-300 ml-1 font-medium"
                 >
                   Sign Up!

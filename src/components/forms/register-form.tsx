@@ -3,7 +3,7 @@ import AuthInput from "../shared/auth-input";
 import { useState, useRef, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   registerSchema,
   type TRegister,
@@ -15,33 +15,19 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [searchParams] = useSearchParams();
-  const phone = searchParams.get("phone");
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const form = useForm<TRegister>({
     resolver: zodResolver(registerSchema),
     mode: "onChange", // Enable real-time validation
     defaultValues: {
       name: "",
-      phone: phone || "",
+      phone: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
   });
-
-  // Set phone when component mounts if it's available in URL params
-  useEffect(() => {
-    if (phone) {
-      form.setValue("phone", phone);
-    }
-  }, [phone, form]);
-
-  // Watch the phone field to determine if it's valid (not empty and no errors)
-  const phoneValue = form.watch("phone");
-  const isPhoneValid =
-    phoneValue && phoneValue.trim().length > 0 && !form.formState.errors.phone;
 
   const { mutateAsync: registerUser, isPending, error } = useRegisterUser();
 
@@ -58,11 +44,9 @@ export default function RegisterForm() {
 
   async function onSubmit(values: TRegister) {
     try {
-      // Exclude confirmPassword from API request
-      const { confirmPassword, ...requestData } = values;
-
       setSuccessMessage(null); // Clear previous messages
-      const response = await registerUser(requestData as TRegisterRequest);
+      const { confirmPassword: _confirmPassword, ...payload } = values;
+      const response = await registerUser(payload as TRegisterRequest);
 
       if (response.status === 201) {
         setSuccessMessage(
@@ -114,8 +98,6 @@ export default function RegisterForm() {
         icon={<Phone />}
         error={form.formState.errors.phone?.message}
         maxLength={20}
-        isValid={isPhoneValid || false}
-        readOnly={true}
       />
 
       <AuthInput
